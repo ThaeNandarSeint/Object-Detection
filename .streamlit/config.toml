@@ -1,0 +1,43 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 1024
+
+[client]
+toolbarMode = "minimal"
+
+# ---------- Shared theme settings ----------
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFontWeights = [700, 650, 600]
+baseRadius = "0.65rem"
+showWidgetBorder = true
+
+# ---------- Light mode ----------
+[theme.light]
+primaryColor = "#2563EB"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+borderColor = "#E2E6EC"
+linkColor = "#2563EB"
+
+[theme.light.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F7F9"
+borderColor = "#E2E6EC"
+
+# ---------- Dark mode ----------
+[theme.dark]
+primaryColor = "#60A5FA"
+backgroundColor = "#0B1020"
+secondaryBackgroundColor = "#141B2D"
+textColor = "#E5E9F0"
+borderColor = "#252E42"
+linkColor = "#60A5FA"
+
+[theme.dark.sidebar]
+backgroundColor = "#10172A"
+secondaryBackgroundColor = "#182036"
+borderColor = "#252E42"

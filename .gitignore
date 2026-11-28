@@ -1,0 +1,49 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Virtual environment ---
+.venv/
+venv/
+env/
+
+# --- Model weights (downloaded automatically on first run, 5–40 MB each) ---
+models/
+*.pt
+*.onnx
+*.engine
+
+# --- Generated output ---
+outputs/
+runs/
+static/
+
+# --- Your own test footage (keep large/private videos and images out of the repo) ---
+*.mp4
+*.mov
+*.avi
+*.mkv
+# To commit sample media for a demo, put it in samples/ — it is allowed below.
+!samples/
+!samples/**
+
+# --- Streamlit ---
+# config.toml (themes) IS committed; secrets never are.
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# --- Secrets ---
+.env
+.env.*
+
+# --- Editor / OS ---
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# --- Claude Code local settings ---
+.claude/
