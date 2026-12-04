@@ -1,0 +1,35 @@
+# City object detection: Streamlit app.
+# All values below can be overridden in the .env file next to this file.
+name: city-object-detection
+
+services:
+  app:
+    build: .
+    image: thaenandarseint/${IMAGE_NAME:-city-object-detection}:${IMAGE_TAG:-latest}
+    container_name: ${APP_CONTAINER_NAME:-city-object-detection}
+    env_file: .env
+    ports:
+      - "${APP_PORT:-3001}:8501"
+    volumes:
+      # Persist downloaded YOLO weights and annotated videos on the host
+      - ./models:/app/models
+      - ./outputs:/app/outputs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    name: ${NETWORK_NAME:-city_object_detection_network}
+    driver: bridge
