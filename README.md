@@ -10,7 +10,7 @@ a position heatmap, an annotated video download, and CSV exports.
 ```bash
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/streamlit run app.py --server.maxUploadSize 1024
+.venv/bin/streamlit run app.py --server.maxUploadSize 200
 ```
 
 Files: `detector.py` (detection/tracking logic), `app.py` (Streamlit UI),

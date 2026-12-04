@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import tempfile
+import time
 from pathlib import Path
 
 import cv2
@@ -36,6 +37,18 @@ TILE_W = "content"  # tiles size to their text and wrap to new rows on narrow sc
 DIRECTION_COLORS = {"down": "#3B82F6", "up": "#F59E0B"}
 OUTPUT_DIR = Path(__file__).parent / "outputs"
 OUTPUT_DIR.mkdir(exist_ok=True)
+OUTPUT_MAX_AGE_S = 24 * 3600  # annotated videos are deleted after a day
+
+
+def cleanup_outputs() -> None:
+    """Delete annotated videos older than OUTPUT_MAX_AGE_S so outputs/ can't fill the disk."""
+    cutoff = time.time() - OUTPUT_MAX_AGE_S
+    for f in OUTPUT_DIR.glob("*.mp4"):
+        try:
+            if f.stat().st_mtime < cutoff:
+                f.unlink()
+        except OSError:
+            pass  # removed by another session, or not ours to delete
 
 st.html("""
 <style>
@@ -98,7 +111,7 @@ def kpi_row(counts: pd.Series) -> None:
 
 def empty_state() -> None:
     steps = [
-        (":material/upload_file:", "Upload", "Add a street video (mp4, mov, avi, mkv) or a photo (jpg, png), up to 1 GB."),
+        (":material/upload_file:", "Upload", "Add a street video (mp4, mov, avi, mkv) or a photo (jpg, png), up to 200 MB."),
         (":material/tune:", "Adjust", "Choose object types, confidence and the counting line in the sidebar."),
         (":material/insights:", "Analyze", "Get counts, trends over time, a heatmap and CSV exports."),
     ]
@@ -229,7 +242,10 @@ else:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp.write(data)
             src = tmp.name
-        out_path = OUTPUT_DIR / f"{Path(upload.name).stem}_detected.mp4"
+        # Name by the result hash, not the upload name, so two users uploading
+        # "video.mp4" never overwrite (or see) each other's output.
+        cleanup_outputs()
+        out_path = OUTPUT_DIR / f"{settings_key}.mp4"
 
         with st.container(border=True):
             progress = st.progress(0.0, text="Starting…")
@@ -289,7 +305,8 @@ with tab_overview:
             if result.output_video and result.output_video.exists():
                 video_bytes = result.output_video.read_bytes()
                 st.video(video_bytes)
-                st.download_button("Download annotated video", video_bytes, result.output_video.name, "video/mp4",
+                download_name = f"{Path(file_name).stem}_detected.mp4" if file_name else result.output_video.name
+                st.download_button("Download annotated video", video_bytes, download_name, "video/mp4",
                                    icon=":material/download:")
             else:
                 st.info("Annotated video is no longer available.")

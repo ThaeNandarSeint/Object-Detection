@@ -9,12 +9,16 @@ services:
     container_name: ${APP_CONTAINER_NAME:-city-object-detection}
     env_file: .env
     ports:
-      - "${APP_PORT:-3001}:8501"
+      - "127.0.0.1:${APP_PORT:-3001}:8501"
     volumes:
       # Persist downloaded YOLO weights and annotated videos on the host
       - ./models:/app/models
       - ./outputs:/app/outputs
     restart: unless-stopped
+    # Cap resources so a few large uploads can't starve the whole server.
+    # Adjust to your server's size (check with `nproc` and `free -h`).
+    cpus: "${APP_CPUS:-2}"
+    mem_limit: ${APP_MEM_LIMIT:-4g}
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://127.0.0.1:8501/_stcore/health"]
       interval: 30s

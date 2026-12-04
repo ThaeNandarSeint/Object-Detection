@@ -4,6 +4,7 @@ Kept separate from the UI so it can be tested or reused (e.g. later with live ca
 """
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterator
@@ -74,7 +75,8 @@ def load_model(name: str = "yolo11n.pt") -> YOLO:
         # Move downloaded weights into models/ so the project folder stays tidy
         downloaded = Path(name)
         if not local.exists() and downloaded.exists():
-            downloaded.rename(local)
+            # shutil.move works across filesystems (e.g. a Docker volume mount)
+            shutil.move(str(downloaded), str(local))
         _MODELS[name] = model
     return _MODELS[name]
 

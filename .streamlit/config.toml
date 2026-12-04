@@ -2,7 +2,7 @@
 gatherUsageStats = false
 
 [server]
-maxUploadSize = 1024
+maxUploadSize = 200
 
 [client]
 toolbarMode = "minimal"
