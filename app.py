@@ -5,19 +5,54 @@ Run:  .venv/bin/streamlit run app.py
 from __future__ import annotations
 
 import hashlib
+import sys
 import tempfile
 import time
 from pathlib import Path
+
+import streamlit as st
+
+st.set_page_config(page_title="City Object Detection", page_icon="🏙️", layout="wide")
+
+# On a fresh server process, importing torch/ultralytics/OpenCV takes several seconds.
+# Paint a loading skeleton first so the page isn't blank, then remove it once imports finish.
+_first_load = "detector" not in sys.modules
+if _first_load:
+    _SKELETON_CSS = """
+    <style>
+      @keyframes sk-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+      .sk { border-radius: 0.65rem; margin-bottom: 0.8rem;
+            background: linear-gradient(90deg, rgba(128,128,128,.10) 25%, rgba(128,128,128,.22) 50%,
+                                               rgba(128,128,128,.10) 75%);
+            background-size: 800px 100%; animation: sk-shimmer 1.4s linear infinite; }
+      .sk-row { display: flex; gap: 1rem; }
+      .sk-row > .sk { flex: 1; }
+      .sk-note { opacity: .6; font-size: .9rem; margin-top: .4rem; }
+    </style>"""
+    _main_skeleton = st.empty()
+    _main_skeleton.html(_SKELETON_CSS + """
+      <div class="sk" style="width:55%;height:2.6rem"></div>
+      <div class="sk" style="width:40%;height:1.1rem;margin-bottom:1.6rem"></div>
+      <div class="sk" style="height:5.5rem"></div>
+      <div class="sk-row"><div class="sk" style="height:9rem"></div><div class="sk" style="height:9rem"></div>
+        <div class="sk" style="height:9rem"></div></div>
+      <div class="sk-note">Loading detection engine…</div>""")
+    _side_skeleton = st.sidebar.empty()
+    _side_skeleton.html(_SKELETON_CSS + "".join(
+        f'<div class="sk" style="width:{w}%;height:{h}rem"></div>'
+        for w, h in [(60, 1.6), (35, 1), (100, 2.4), (100, 2.4), (100, 1.6), (100, 2.4), (35, 1), (100, 1.6)]
+    ))
 
 import cv2
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import streamlit as st
 
 from detector import CITY_CLASSES, CLASS_COLORS_BGR, QUALITY_MODES, best_device, process_image, process_video
 
-st.set_page_config(page_title="City Object Detection", page_icon="🏙️", layout="wide")
+if _first_load:
+    _main_skeleton.empty()
+    _side_skeleton.empty()
 
 COLOR_MAP = {name: "#{:02x}{:02x}{:02x}".format(b[2], b[1], b[0]) for name, b in CLASS_COLORS_BGR.items()}
 CLASS_ICONS = {
